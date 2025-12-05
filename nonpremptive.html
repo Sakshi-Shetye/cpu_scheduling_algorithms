@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJF Algorithm</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>NON PREMPTIVE SJF ALGORITHM</h1>
+    <P>Here is the non-premptive SJF Algorithm Output</P>
+    <BR>
+<script>
+let A = [];
+let total = 0;
+let index, temp;
+let avg_wt, avg_tat;
+let n = prompt("Enter the number of processes: ");
+
+// Create an empty string to store the output
+let output = "";
+
+for (let i = 0; i < n; i++) {
+    let processId = prompt("Enter Process ID for Process " + (i + 1) + ": ");
+    let burstTime = parseInt(prompt("Enter burst time for Process " + processId + ": "));
+    A.push([parseInt(processId), burstTime]);
+}
+
+for (let i = 0; i < n; i++) {
+    index = i;
+    for (let j = i + 1; j < n; j++) {
+        if (A[j][1] < A[index][1]) {
+            index = j;
+        }
+    }
+    temp = A[i][1];
+    A[i][1] = A[index][1];
+    A[index][1] = temp;
+
+    temp = A[i][0];
+    A[i][0] = A[index][0];
+    A[index][0] = temp;
+}
+
+A[0][2] = 0;
+for (let i = 1; i < n; i++) {
+    A[i][2] = 0;
+    for (let j = 0; j < i; j++) {
+        A[i][2] += A[j][1];
+    }
+    total += A[i][2];
+}
+
+avg_wt = total / n;
+total = 0;
+
+// Build the output string with a table structure
+output += "<table border='1'>";
+output += "<tr><th>Process</th><th>Burst Time</th><th>Waiting Time</th><th>Turnaround Time</th></tr>";
+for (let i = 0; i < n; i++) {
+    A[i][3] = A[i][1] + A[i][2];
+    total += A[i][3];
+    output += "<tr><td>" + A[i][0] + "</td><td>" + A[i][1] + "</td><td>" + A[i][2] + "</td><td>" + A[i][3] + "</td></tr>";
+}
+output += "</table>";
+
+avg_tat = total / n;
+
+// Display the output using document.write
+document.write(output);
+document.write("Average Waiting Time= " + avg_wt + "ms");
+document.write("<br>Average Turnaround Time= " + avg_tat+"ms");
+
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+     class Process {
+    constructor(processID, arrivalTime, priority, burstTime) {
+        this.processID = processID;
+        this.arrivalTime = arrivalTime;
+        this.priority = priority;
+        this.burstTime = burstTime;
+        this.responseTime = 0;
+        this.waitingTime = 0;
+        this.turnaroundTime = 0;
+    }
+}
+
+function preemptivePriorityScheduling(processes) {
+    const n = processes.length;
+    let currentTime = 0;
+    let completed = 0;
+
+    while (completed < n) {
+        let minPriority = Infinity;
+        let selectedProcess = null;
+
+        for (let i = 0; i < n; i++) {
+            const process = processes[i];
+            if (process.arrivalTime <= currentTime && process.burstTime > 0 && process.priority < minPriority) {
+                minPriority = process.priority;
+                selectedProcess = process;
+            }
+        }
+
+        if (selectedProcess === null) {
+            currentTime++;
+        } else {
+            selectedProcess.burstTime--;
+            currentTime++;
+            if (selectedProcess.burstTime === 0) {
+                completed++;
+                selectedProcess.turnaroundTime = currentTime - selectedProcess.arrivalTime;
+                selectedProcess.waitingTime = selectedProcess.turnaroundTime - selectedProcess.burstTime;
+            }
+        }
+    }
+}
+
+function main() {
+    const n = parseInt(prompt("Enter the number of processes:"));
+    const processes = [];
+
+    for (let i = 0; i < n; i++) {
+        const processID = parseInt(prompt(`Enter process ID for Process ${i + 1}:`));
+        const arrivalTime = parseInt(prompt(`Enter arrival time for Process ${processID}:`));
+        const priority = parseInt(prompt(`Enter priority for Process ${processID}:`));
+        const burstTime = parseInt(prompt(`Enter burst time for Process ${processID}:`));
+
+        processes.push(new Process(processID, arrivalTime, priority, burstTime));
+    }
+
+    preemptivePriorityScheduling(processes);
+
+    document.write("Process\tResponse Time\tWaiting Time\tTurnaround Time<br>");
+
+    for (const process of processes) {
+        document.write(
+            `${process.processID}\t${process.responseTime}\t${process.waitingTime}\t${process.turnaroundTime}<br>`
+        );
+    }
+}
+
+main();
+   
+    </script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduling Algorithm</title>
+    <style>
+        body{
+            background-color: rgb(201, 165, 235);
+        }
+    </style>
+</head>
+<body>
+    <h1>Priority Scheduling</h1>
+	<P>Here is the premptive Priority Algorithm Output</P>
+    <script>
+        var totalprocess = parseInt(prompt("Enter the number of processes:"));
+        var proc = [];
+        for (var i = 0; i < totalprocess; i++) {
+            var l = [];
+            for (var j = 0; j < 4; j++) {
+                l.push(0);
+            }
+            proc.push(l);
+        }
+
+        for (var i = 0; i < totalprocess; i++) {
+            var processId = parseInt(prompt("Enter Process ID for Process " + (i + 1) + ":"));
+            var arrivalTime = parseInt(prompt("Enter Arrival Time for Process " + processId + ":"));
+            var burstTime = parseInt(prompt("Enter Burst Time for Process " + processId + ":"));
+            var priority = parseInt(prompt("Enter Priority for Process " + processId + ":"));
+            proc[i][0] = arrivalTime;
+            proc[i][1] = burstTime;
+            proc[i][2] = priority;
+            proc[i][3] = processId;
+        }
+
+        function get_wt_time(wt) {
+            var service = new Array(totalprocess).fill(0);
+            service[0] = 0;
+            wt[0] = 0;
+            for (var i = 1; i < totalprocess; i++) {
+                service[i] = proc[i - 1][1] + service[i - 1];
+                wt[i] = service[i] - proc[i][0] + 1;
+                if (wt[i] < 0) {
+                    wt[i] = 0;
+                }
+            }
+        }
+
+        function get_tat_time(tat, wt) {
+            for (var i = 0; i < totalprocess; i++) {
+                tat[i] = proc[i][1] + wt[i];
+            }
+        }
+
+        function findgc() {
+            var wt = new Array(totalprocess).fill(0);
+            var tat = new Array(totalprocess).fill(0);
+            var wavg = 0;
+            var tavg = 0;
+            get_wt_time(wt);
+            get_tat_time(tat, wt);
+            var stime = new Array(totalprocess).fill(0);
+            var ctime = new Array(totalprocess).fill(0);
+            stime[0] = 1;
+            ctime[0] = stime[0] + tat[0];
+            for (var i = 1; i < totalprocess; i++) {
+                stime[i] = ctime[i - 1];
+                ctime[i] = stime[i] + tat[i] - wt[i];
+            }
+
+            // Display processes along with all details in a table
+            document.write("<table border='1'>");
+            document.write("<tr><th>Process</th><th>Start Time</th><th>Complete Time</th><th>Turnaround Time</th><th>Waiting Time</th></tr>");
+            for (var i = 0; i < totalprocess; i++) {
+                wavg += wt[i];
+                tavg += tat[i];
+                document.write("<tr><td>" + proc[i][3] + "</td><td>" + stime[i] + "</td><td>" + ctime[i] + "</td><td>" + tat[i] + "</td><td>" + wt[i] + "</td></tr>");
+            }
+            document.write("</table>");
+            
+            wavg = wavg / totalprocess;
+            tavg = tavg / totalprocess;
+
+            document.write("<br>Average waiting time is: " + wavg+"ms");
+            document.write("<br>Average turnaround time is: " + tavg+"ms");
+        }
+
+        proc.sort(function (a, b) {
+            if (a[2] == b[2]) {
+                return a[0] - b[0];
+            } else {
+                return a[2] - b[2];
+            }
+        });
+
+        findgc();
+    </script>
+</body>
+</html>

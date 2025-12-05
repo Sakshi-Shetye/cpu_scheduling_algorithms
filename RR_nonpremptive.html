@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Round Robin Scheduling</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<h1>Round Robin Scheduling</h1>
+<P>Here is the non-premptive Round Algorithm Output</P>
+	<script>
+		const numProcesses = parseInt(prompt("Enter the number of processes:"));
+		const processes = [];
+		const burstTimes = [];
+		for (let i = 0; i < numProcesses; i++) {
+			const processID = prompt(`Enter Process ID for Process ${i + 1}:`);
+			const burstTime = parseInt(prompt(`Enter Burst Time for Process ${i + 1}:`));
+			processes.push(processID);
+			burstTimes.push(burstTime);
+		}
+		const timeQuantum = parseInt(prompt("Enter the Time Quantum:"));
+
+		// Function to find waiting time for all processes
+		const findWaitingTime = (n, bt, wt, quantum) => {
+			const rem_bt = [...bt];
+			let t = 0;
+
+			while (true) {
+				let done = true;
+				for (let i = 0; i < n; i++) {
+					if (rem_bt[i] > 0) {
+						done = false;
+						if (rem_bt[i] > quantum) {
+							t += quantum;
+							rem_bt[i] -= quantum;
+						} else {
+							t += rem_bt[i];
+							wt[i] = t - bt[i];
+							rem_bt[i] = 0;
+						}
+					}
+				}
+				if (done) break;
+			}
+		}
+
+		// Function to calculate turn around time
+		const findTurnAroundTime = (n, bt, wt, tat) => {
+			for (let i = 0; i < n; i++) {
+				tat[i] = bt[i] + wt[i];
+			}
+		}
+
+		const wt = new Array(numProcesses).fill(0);
+		const tat = new Array(numProcesses).fill(0);
+
+		findWaitingTime(numProcesses, burstTimes, wt, timeQuantum);
+		findTurnAroundTime(numProcesses, burstTimes, wt, tat);
+
+		let averageWaitingTime = 0;
+		let averageTurnAroundTime = 0;
+
+		const table = document.createElement("table");
+		table.innerHTML = "<tr><th>Process ID</th><th>Burst Time</th><th>Waiting Time</th><th>Turnaround Time</th></tr>";
+
+		for (let i = 0; i < numProcesses; i++) {
+			averageWaitingTime += wt[i];
+			averageTurnAroundTime += tat[i];
+			const row = table.insertRow(-1);
+			row.innerHTML = `<td>${processes[i]}</td><td>${burstTimes[i]}</td><td>${wt[i]}</td><td>${tat[i]}</td>`;
+		}
+
+		averageWaitingTime /= numProcesses;
+		averageTurnAroundTime /= numProcesses;
+
+		document.body.appendChild(table);
+		const output = document.createElement("div");
+		output.innerHTML = `<br>Average waiting time = ${averageWaitingTime}`+"ms";
+		output.innerHTML += `<br>Average turnaround time = ${averageTurnAroundTime}`+"ms";
+		document.body.appendChild(output);
+	</script>
+</body>
+</html>  

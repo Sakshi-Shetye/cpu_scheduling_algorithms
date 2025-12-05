@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>priorityScheduling</title>
+	<style>
+		body{
+			background-color: aquamarine;
+		}
+	</style>
+</head>
+<body>
+	<h1>Priority Scheduling</h1>
+	<P>Here is the non-premptive Priority Algorithm Output</P>
+    <script>
+class Process {
+	constructor(pid, bt, priority) {
+		this.pid = pid; // Process ID
+		this.bt = bt; // CPU Burst time required
+		this.priority = priority; // Priority of this process
+	}
+}
+
+class GFG {
+	// Function to calculate average time
+	findavgTime(proc, n) {
+		let wt = new Array(n);
+		let tat = new Array(n);
+		let total_wt = 0;
+		let total_tat = 0;
+
+		// Initialize waiting time for the first process
+		wt[0] = 0;
+
+		// Calculate waiting time and turn around time for the rest of the processes
+		for (let i = 1; i < n; i++) {
+			wt[i] = 0;
+			for (let j = 0; j < i; j++) {
+				wt[i] += proc[j].bt;
+			}
+		}
+
+		// Calculate turn around time for all processes
+		for (let i = 0; i < n; i++) {
+			tat[i] = wt[i] + proc[i].bt;
+			total_wt += wt[i];
+			total_tat += tat[i];
+		}
+
+		// Display processes along with all details
+		document.write("<pre>");
+		document.write("Process\tBurst Time\tWaiting Time\tTurnaround Time\n");
+
+		for (let i = 0; i < n; i++) {
+			document.write(
+				proc[i].pid + "\t" + proc[i].bt + "\t\t" + wt[i] + "\t\t" + tat[i] + "\n"
+			);
+		}
+
+		document.write(
+			"Average waiting time = " + (total_wt / n) + "ms\n"
+		);
+		document.write(
+			"Average turnaround time = " + (total_tat / n) + "ms"
+		);
+		document.write("</pre>");
+	}
+
+	priorityScheduling(proc, n) {
+		// Sort processes by priority
+		proc.sort((a, b) => a.priority - b.priority);
+
+		// Display the order in which processes get executed
+		document.write("Order in which processes get executed: ");
+		for (let i = 0; i < n; i++) {
+			document.write(proc[i].pid + " ");
+		}
+		document.write("<br>");
+
+		this.findavgTime(proc, n);
+	}
+}
+
+// Driver code
+let ob = new GFG();
+let n = parseInt(prompt("Enter the number of processes:"));
+let proc = [];
+
+for (let i = 0; i < n; i++) {
+	let pid = parseInt(prompt("Enter process ID for process " + (i + 1) + ":"));
+	let bt = parseInt(prompt("Enter burst time for process " + pid + ":"));
+	let priority = parseInt(prompt("Enter priority for process " + pid + ":"));
+	proc.push(new Process(pid, bt, priority));
+}
+
+ob.priorityScheduling(proc, n);
+
+    </script>
+</body>
+</html>

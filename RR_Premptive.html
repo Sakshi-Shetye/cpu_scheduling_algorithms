@@ -1,0 +1,259 @@
+ <!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Round Robin Scheduling</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+	<h1>Round Robin Scheduling</h1>
+<P>Here is the Premptive Round Algorithm Output</P>
+    <script>
+        const n = parseInt(prompt("Enter the number of processes:"));
+        const tq = parseInt(prompt("Enter the time quantum:"));
+        const arrival = [];
+        const burst = [];
+        let timer = 0;
+        let maxProcessIndex = 0;
+        const wait = [];
+        const turn = [];
+        const queue = [];
+        const tempBurst = [];
+        const complete = [];
+
+        for (let i = 0; i < n; i++) {
+            arrival[i] = parseInt(prompt(`Enter Arrival Time for Process ${i + 1}:`));
+            burst[i] = parseInt(prompt(`Enter Burst Time for Process ${i + 1}:`));
+            tempBurst[i] = burst[i];
+            complete[i] = false;
+            queue[i] = 0;
+        }
+
+        while (timer < arrival[0])
+            timer++;
+
+        queue[0] = 1;
+
+        const queueUpdation = (queue, timer, arrival, n, maxProcessIndex) => {
+            let zeroIndex;
+            for (let i = 0; i < n; i++) {
+                if (queue[i] == 0) {
+                    zeroIndex = i;
+                    break;
+                }
+            }
+            queue[zeroIndex] = maxProcessIndex + 1;
+        };
+
+        const queueMaintainence = (queue, n) => {
+            for (let i = 0; (i < n - 1) && (queue[i + 1] != 0); i++) {
+                let temp = queue[i];
+                queue[i] = queue[i + 1];
+                queue[i + 1] = temp;
+            }
+        };
+
+        const checkNewArrival = (timer, arrival, n, maxProcessIndex, queue) => {
+            if (timer <= arrival[n - 1]) {
+                let newArrival = false;
+                for (let j = maxProcessIndex + 1; j < n; j++) {
+                    if (arrival[j] <= timer) {
+                        if (maxProcessIndex < j) {
+                            maxProcessIndex = j;
+                            newArrival = true;
+                        }
+                    }
+                }
+                if (newArrival)
+                    queueUpdation(queue, timer, arrival, n, maxProcessIndex);
+            }
+        };
+
+        while (true) {
+            let flag = true;
+            for (let i = 0; i < n; i++) {
+                if (tempBurst[i] != 0) {
+                    flag = false;
+                    break;
+                }
+            }
+            if (flag)
+                break;
+
+            for (let i = 0; (i < n) && (queue[i] != 0); i++) {
+                let ctr = 0;
+                while ((ctr < tq) && (tempBurst[queue[0] - 1] > 0)) {
+                    tempBurst[queue[0] - 1] -= 1;
+                    timer += 1;
+                    ctr++;
+
+                    checkNewArrival(timer, arrival, n, maxProcessIndex, queue);
+                }
+
+                if ((tempBurst[queue[0] - 1] == 0) && (complete[queue[0] - 1] == false)) {
+                    turn[queue[0] - 1] = timer;
+                    complete[queue[0] - 1] = true;
+                }
+
+                let idle = true;
+                if (queue[n - 1] == 0) {
+                    for (let i = 0; i < n && queue[i] != 0; i++) {
+                        if (complete[queue[i] - 1] == false) {
+                            idle = false;
+                        }
+                    }
+                } else
+                    idle = false;
+
+                if (idle) {
+                    timer++;
+                    checkNewArrival(timer, arrival, n, maxProcessIndex, queue);
+                }
+
+                queueMaintainence(queue, n);
+            }
+        }
+
+        for (let i = 0; i < n; i++) {
+            turn[i] = turn[i] - arrival[i];
+            wait[i] = turn[i] - burst[i];
+        }
+
+        const table = document.createElement("table");
+        table.innerHTML = `
+            <tr>
+                <th>Process</th>
+                <th>Arrival Time</th>
+                <th>Burst Time</th>
+                <th>Wait Time</th>
+                <th>Turnaround Time</th>
+            </tr>
+        `;
+
+        for (let i = 0; i < n; i++) {
+            table.innerHTML += `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${arrival[i]}</td>
+                    <td>${burst[i]}</td>
+                    <td>${wait[i]}</td>
+                    <td>${turn[i]}</td>
+                </tr>
+            `;
+        }
+
+        const output = document.createElement("div");
+        output.innerHTML = `<br>Average wait time: ${wait.reduce((a, b) => a + b, 0) / n}`+"ms";
+        output.innerHTML += `<br>Average Turnaround Time: ${turn.reduce((a, b) => a + b, 0)/ n}`+"ms";
+
+        document.body.appendChild(table);
+        document.body.appendChild(output);
+    </script>
+</body>
+</html>  -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Round Robin Scheduling</title>
+    <style>
+        body{
+            background-color: aquamarine;
+        }
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin: 20px auto;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Round Robin Scheduling</h1>
+    <P>Enter process details to calculate Round Robin scheduling.</P>
+    <script>
+        const numProcesses = parseInt(prompt("Enter the number of processes:"));
+        const processes = [];
+        const arrivalTimes = [];
+        const burstTimes = [];
+        for (let i = 0; i < numProcesses; i++) {
+            const processID = prompt(`Enter Process ID for Process ${i + 1}:`);
+            const arrivalTime = parseInt(prompt(`Enter Arrival Time for Process ${processID}:`));
+            const burstTime = parseInt(prompt(`Enter Burst Time for Process ${processID}:`));
+            processes.push(processID);
+            arrivalTimes.push(arrivalTime);
+            burstTimes.push(burstTime);
+        }
+        const timeQuantum = parseInt(prompt("Enter the Time Quantum:"));
+
+        // Function to find waiting time for all processes
+        const findWaitingTime = (n, bt, wt, quantum) => {
+            const rem_bt = [...bt];
+            let t = 0;
+
+            while (true) {
+                let done = true;
+                for (let i = 0; i < n; i++) {
+                    if (rem_bt[i] > 0) {
+                        done = false;
+                        if (rem_bt[i] > quantum) {
+                            t += quantum;
+                            rem_bt[i] -= quantum;
+                        } else {
+                            t += rem_bt[i];
+                            wt[i] = t - bt[i];
+                            rem_bt[i] = 0;
+                        }
+                    }
+                }
+                if (done) break;
+            }
+        }
+
+        // Function to calculate turn around time
+        const findTurnAroundTime = (n, bt, wt, tat) => {
+            for (let i = 0; i < n; i++) {
+                tat[i] = bt[i] + wt[i];
+            }
+        }
+
+        const wt = new Array(numProcesses).fill(0);
+        const tat = new Array(numProcesses).fill(0);
+
+        findWaitingTime(numProcesses, burstTimes, wt, timeQuantum);
+        findTurnAroundTime(numProcesses, burstTimes, wt, tat);
+
+        let averageWaitingTime = 0;
+        let averageTurnAroundTime = 0;
+
+        const table = document.createElement("table");
+        table.innerHTML = "<tr><th>Process ID</th><th>Arrival Time</th><th>Burst Time</th><th>Waiting Time</th><th>Turnaround Time</th></tr>";
+
+        for (let i = 0; i < numProcesses; i++) {
+            averageWaitingTime += wt[i];
+            averageTurnAroundTime += tat[i];
+            const row = table.insertRow(-1);
+            row.innerHTML = `<td>${processes[i]}</td><td>${arrivalTimes[i]}</td><td>${burstTimes[i]}</td><td>${wt[i]}</td><td>${tat[i]}</td>`;
+        }
+
+        averageWaitingTime /= numProcesses;
+        averageTurnAroundTime /= numProcesses;
+
+        document.body.appendChild(table);
+        const output = document.createElement("div");
+        output.innerHTML = `<br>Average waiting time = ${averageWaitingTime} ms`;
+        output.innerHTML += `<br>Average turnaround time = ${averageTurnAroundTime} ms`;
+        document.body.appendChild(output);
+    </script>
+</body>
+</html>
